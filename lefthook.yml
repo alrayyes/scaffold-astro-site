@@ -46,7 +46,7 @@ pre-commit:
         - ".claude/**"
         - "openspec/changes/**"
         - "openspec/specs/**"
-      run: vale {staged_files}
+      run: ./scripts/sync-vale-styles.sh && vale {staged_files}
 
 commit-msg:
   jobs:
@@ -112,3 +112,6 @@ pre-push:
 
     - name: vale-pins-test
       run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
+
+    - name: vale-styles-test
+      run: ./scripts/test-sync-vale-styles.sh && shellcheck scripts/sync-vale-styles.sh scripts/test-sync-vale-styles.sh

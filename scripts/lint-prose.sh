@@ -14,13 +14,9 @@ cd "$(dirname "$0")/.."
 
 ./scripts/check-vale-pins.sh || exit 1
 
-# Vale ships no opinions of its own; the styles it checks against are
-# downloaded rather than committed. Without them it reports nothing at all and
-# exits 0, which reads exactly like a pass.
-if [ ! -d styles/Google ] || [ ! -d styles/proselint ]; then
-  echo "Fetching Vale's style packages"
-  vale sync
-fi
+# Vale reports nothing and exits 0 without its styles, which reads exactly like
+# a pass.
+./scripts/sync-vale-styles.sh || exit 1
 
 # The prose this repository wrote. A bare `vale .` also reads the generated
 # changelog, the README of every downloaded style package, and `openspec
