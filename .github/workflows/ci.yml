@@ -212,6 +212,8 @@ jobs:
     needs: [test, e2e, lighthouse]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      pages-artifact: ${{ steps.pages-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -231,12 +233,18 @@ jobs:
           path: lighthouse-report
       - name: Assemble site/reports
         run: bun scripts/assemble-reports.ts site/reports
+      # Named per attempt: a rerun keeps the earlier attempt's artifact, and
+      # deploy-pages fails when two share a name. Passed on as an output, so
+      # rerunning only the deploy still asks for the one that was uploaded.
+      - id: pages-artifact
+        run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
       # Pages is enabled per repo, with its source set to GitHub Actions; the
       # deploy fails until it is.
       - name: Upload the Pages artifact
         if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          name: ${{ steps.pages-artifact.outputs.name }}
           path: site
 
   deploy:
@@ -258,6 +266,8 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.reports.outputs.pages-artifact }}
       # The deploy succeeds whether or not the files are where the README says,
       # so fetch the real file. page_url is the site root for a normal repo
       # (<owner>.github.io/<repo>/) and for a user site (<owner>.github.io/)
