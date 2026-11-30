@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.15](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.14...scaffold-astro-site-v1.2.15) (2026-11-30)
+
+
+### Bug Fixes
+
+* **prose:** refetch Vale styles when a pin changes ([#104](https://github.com/alrayyes/scaffold-astro-site/issues/104)) ([eb6814e](https://github.com/alrayyes/scaffold-astro-site/commit/eb6814ebf6144650bb9d01b4fe4cb2798df0cede))
+
 ## [1.2.14](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.13...scaffold-astro-site-v1.2.14) (2026-11-30)
 
 
