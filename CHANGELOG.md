@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.14](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.13...scaffold-astro-site-v1.2.14) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ci:** pin the Vale style packages ([#101](https://github.com/alrayyes/scaffold-astro-site/issues/101)) ([e70395f](https://github.com/alrayyes/scaffold-astro-site/commit/e70395f7aa01b63e8e81d5fde65dad995adfad4a))
+* **deps:** bump the bun-dependencies group across 1 directory with 4 updates ([#98](https://github.com/alrayyes/scaffold-astro-site/issues/98)) ([da2e55c](https://github.com/alrayyes/scaffold-astro-site/commit/da2e55c9c29a2dd7e13ca2a6baa3edcc5df8fbe8))
+
 ## [1.2.13](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.12...scaffold-astro-site-v1.2.13) (2026-11-23)
 
 
