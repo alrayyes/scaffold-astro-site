@@ -109,3 +109,6 @@ pre-push:
         - ".ltex.json"
         - "scripts/lint-mechanics.sh"
       run: ./scripts/lint-mechanics.sh {push_files}
+
+    - name: vale-pins-test
+      run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
