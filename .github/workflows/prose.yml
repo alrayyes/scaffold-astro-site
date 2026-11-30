@@ -13,6 +13,9 @@ on:
     paths:
       - "**/*.md"
       - .vale.ini
+      - scripts/lint-prose.sh
+      - scripts/check-vale-pins.sh
+      - scripts/test-check-vale-pins.sh
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
@@ -22,6 +25,9 @@ on:
     paths:
       - "**/*.md"
       - .vale.ini
+      - scripts/lint-prose.sh
+      - scripts/check-vale-pins.sh
+      - scripts/test-check-vale-pins.sh
       - .ltex.json
       - scripts/lint-mechanics.sh
       - scripts/test-lint-mechanics.sh
@@ -57,6 +63,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the Vale packages are pinned
+        run: ./scripts/test-check-vale-pins.sh && shellcheck scripts/check-vale-pins.sh scripts/test-check-vale-pins.sh
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: "1.27"

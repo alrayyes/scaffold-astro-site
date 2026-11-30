@@ -12,6 +12,8 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
+./scripts/check-vale-pins.sh || exit 1
+
 # Vale ships no opinions of its own; the styles it checks against are
 # downloaded rather than committed. Without them it reports nothing at all and
 # exits 0, which reads exactly like a pass.
