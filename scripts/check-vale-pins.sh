@@ -5,6 +5,12 @@
 set -euo pipefail
 
 ini=${1:-$(dirname "$0")/../.vale.ini}
+# Vale also reads an indented line and the "Packages :" form, and the last wins.
+if [ "$(grep -cE '^[[:space:]]*Packages[[:space:]]*[=:]' "$ini")" -gt 1 ]; then
+  echo "$ini: more than one Packages line" >&2
+  exit 1
+fi
+
 packages=$(sed -n 's/^Packages[[:space:]]*=[[:space:]]*//p' "$ini" | tr ',' ' ')
 
 if [ -z "$packages" ]; then

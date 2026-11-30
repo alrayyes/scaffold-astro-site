@@ -26,6 +26,9 @@ expect 1 "Packages = Google"
 expect 1 "Packages = $pinned, proselint"
 expect 1 "Packages = $latest"
 expect 1 "StylesPath = styles"
+# Vale honours a later line in either form, so a second one hides what it fetches.
+expect 1 "Packages = $pinned"$'\n'"  Packages = proselint"
+expect 1 "Packages = $pinned"$'\n'"Packages : proselint"
 
 # The repository's own config.
 ./scripts/check-vale-pins.sh || failed=1
