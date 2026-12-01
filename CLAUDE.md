@@ -7,8 +7,7 @@ to this repo.
 
 ## What this is
 
-The GitHub-native sibling of the Forgejo template at
-`git.higherlearning.eu/alrayyes/scaffold-astro-site` (its issue #1). Same
+The GitHub-native version of this template. Same
 chassis — `Astro` static site, Biome/Prettier/Vale/LTeX prose tiers,
 Playwright with an axe-core accessibility scan, lefthook — with the
 CI/release/dependency-bot layer swapped for GitHub-native tooling:
