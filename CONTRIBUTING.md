@@ -15,10 +15,11 @@ for whoever stamps a site out of it.
   go install github.com/errata-ai/vale/v3/cmd/vale@latest
   ```
 
-  `ltex-cli-plus` needs nothing installed: the hook fetches and caches it
-  on first use. The pre-push hook checks only the Markdown in your push, and
-  all of it when `.ltex.json` or `scripts/lint-mechanics.sh` changed, so a push
-  with no prose never starts the JVM. CI checks everything.
+  `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
+  docker. The pre-push hook checks only the Markdown in your push, and all of
+  it when `.ltex.json`, `scripts/lint-mechanics.sh` or the image pin in
+  `.github/ltex/Dockerfile` changed, so a push with no prose never starts the
+  JVM. CI checks everything.
 
 - **[gitleaks](https://github.com/gitleaks/gitleaks)** on your `PATH`, for
   the secret scan the pre-commit and pre-push hooks run.

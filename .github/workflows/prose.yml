@@ -23,6 +23,7 @@ on:
       - scripts/test-lint-mechanics.sh
       - styles/**
       - .github/workflows/prose.yml
+      - .github/ltex/**
   pull_request:
     paths:
       - "**/*.md"
@@ -37,6 +38,7 @@ on:
       - scripts/test-lint-mechanics.sh
       - styles/**
       - .github/workflows/prose.yml
+      - .github/ltex/**
 
 permissions:
   contents: read
