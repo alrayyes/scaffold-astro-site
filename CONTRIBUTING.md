@@ -43,6 +43,9 @@ adds to `bun.lock`. What is already on `main` is tracked by
 and closes it when the audit is clean. Nothing is ignored, so a finding with no
 patched release stays in that issue until one ships.
 
+`audit` waits for the `changes` job, and GitHub counts a skipped required check
+as a success. So when `changes` doesn't succeed, `audit` runs and fails.
+
 ## Everyday commands
 
 Every one of these is what a hook or CI runs — see `lefthook.yml` and
