@@ -8,12 +8,11 @@ for whoever stamps a site out of it.
 - **[bun](https://bun.sh) 1.3.x.** Runtime, test runner, package manager
   for the linter, and the [lefthook](https://lefthook.dev) that runs the
   git hooks — bun is the only thing to install.
-- **[Vale](https://vale.sh)** on your `PATH`, for the style tier of the
-  prose lint:
-
-  ```sh
-  go install github.com/errata-ai/vale/v3/cmd/vale@latest
-  ```
+- **[Vale](https://vale.sh)** needs nothing installed: `scripts/vale.sh` runs
+  it under docker from a
+  [container image](https://github.com/alrayyes/vale) that carries both style
+  packages. `.github/vale/Dockerfile` is the one place the image is pinned, and
+  Dependabot bumps it there.
 
   `ltex-cli-plus` needs nothing installed: the hook runs its pinned image with
   docker. The pre-push hook checks only the Markdown in your push, and all of
