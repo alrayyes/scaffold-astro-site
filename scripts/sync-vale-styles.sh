@@ -18,8 +18,23 @@ if [ -d styles/Google ] && [ -d styles/proselint ] &&
 fi
 
 echo "Fetching Vale's style packages"
-# Cleared first, so a rule the new release dropped doesn't linger and a failed
-# fetch can't leave the old release behind looking current.
-rm -rf styles/Google styles/proselint "$stamp"
-vale sync
-printf '%s\n' "$packages" >"$stamp"
+# The download host answers badly now and then, so this tries four times,
+# waiting longer each time.
+delay=2
+for attempt in 1 2 3 4; do
+  # Cleared first, so a rule the new release dropped doesn't linger and a failed
+  # fetch can't leave the old release behind looking current.
+  rm -rf styles/Google styles/proselint "$stamp"
+  if vale sync && [ -d styles/Google ] && [ -d styles/proselint ]; then
+    printf '%s\n' "$packages" >"$stamp"
+    exit 0
+  fi
+  [ "$attempt" -lt 4 ] || break
+  echo "vale sync failed (attempt $attempt of 4), retrying in ${delay}s" >&2
+  sleep "$delay"
+  delay=$((delay * 2))
+done
+
+rm -rf styles/Google styles/proselint
+echo "vale sync failed 4 times: the Google and proselint style packages couldn't be fetched, so nothing was linted. Check the network and run this again." >&2
+exit 1
