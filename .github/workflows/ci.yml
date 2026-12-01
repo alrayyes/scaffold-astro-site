@@ -53,10 +53,10 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           deps=true
-          if [ "${EVENT}" = pull_request ] &&
-            ! git diff --name-only "${BASE}...HEAD" |
-              grep -Eq '^(package\.json|bun\.lock|\.github/workflows/ci\.yml)$'; then
-            deps=false
+          if [ "${EVENT}" = pull_request ]; then
+            # Captured first: in a pipe, a failed diff reads as "nothing changed".
+            files=$(git diff --name-only "${BASE}...HEAD")
+            grep -Eq '^(package\.json|bun\.lock|\.github/workflows/ci\.yml)$' <<<"${files}" || deps=false
           fi
           echo "deps=${deps}" >> "$GITHUB_OUTPUT"
 
