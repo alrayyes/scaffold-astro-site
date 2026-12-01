@@ -98,3 +98,25 @@ updates:
       gitleaks-major:
         patterns: ["*"]
         update-types: [major]
+
+  # The stub Dockerfiles that pin the images the scripts run, because
+  # Dependabot reads Dockerfiles and not a script.
+  - package-ecosystem: docker
+    directories:
+      - /.github/ltex
+      - /.github/shellcheck
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Amsterdam
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      hook-tools:
+        patterns: ["*"]
+        update-types: [minor, patch]
+      hook-tools-major:
+        patterns: ["*"]
+        update-types: [major]

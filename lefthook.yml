@@ -13,9 +13,9 @@ pre-commit:
       run: bunx biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 
-    # Scans the index, so a key never reaches a commit. Needs gitleaks on PATH.
+    # Scans the index, so a key never reaches a commit. Runs from the pinned image.
     - name: gitleaks
-      run: gitleaks git --staged --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --staged --redact --no-banner
 
     # Prettier decides the layout, markdownlint then judges what Prettier
     # produced. The other order has markdownlint fixing something Prettier is
@@ -70,7 +70,7 @@ pre-push:
     # Whole history: small repo, so it costs seconds, and it is what CI runs
     # (rules/secrets.md).
     - name: gitleaks
-      run: gitleaks git --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner
 
     - name: check
       run: bun run check
@@ -97,17 +97,20 @@ pre-push:
     - name: vale
       run: bun run lint:prose
 
-    # Grammar and spelling. Left out of pre-commit on the grounds that it is a
-    # ~300 MB download, which it is — but it caches outside the repository and
-    # then costs about ten seconds.
-    # It takes only the Markdown in the push (a change to .ltex.json or the
-    # script checks all of it), so a push with no prose never starts the JVM.
-    # CI checks everything.
+    - name: hook-tool-test
+      run: >-
+        ./scripts/test-hook-tool.sh &&
+        ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
+
+    # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
+    # JVM, so it takes only the Markdown in the push, or all of it when
+    # .ltex.json, the script or the image pin changed. CI checks everything.
     - name: mechanics
       glob:
         - "*.md"
         - ".ltex.json"
         - "scripts/lint-mechanics.sh"
+        - ".github/ltex/Dockerfile"
       run: ./scripts/lint-mechanics.sh {push_files}
 
     - name: vale-pins-test
