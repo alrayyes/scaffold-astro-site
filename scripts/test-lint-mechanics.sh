@@ -32,7 +32,7 @@ cp "$root/$pin" "$tmp/repo/$pin"
 # machine is never picked up: the tools the script calls, a fake ltex-cli-plus
 # and a fake docker.
 mkdir -p "$tmp/tools" "$tmp/tool" "$tmp/docker"
-for t in bash dirname git grep; do
+for t in bash dirname git grep id; do
   ln -s "$(command -v "$t")" "$tmp/tools/$t"
 done
 cat >"$tmp/tool/ltex-cli-plus" <<FAKE
@@ -100,7 +100,7 @@ bare() {
 image=$(grep -oE -m 1 'ghcr\.io/alrayyes/ltex-cli-plus:[^[:space:]]+@sha256:[0-9a-f]{64}' "$pin") || true
 [ -n "$image" ] || fail "$pin pins no ltex-cli-plus image by tag and digest"
 [ "$(bare "$tmp/docker")" = 0 ] || fail "the image run failed: $(cat "$tmp/log")"
-grep -Fq -- "run --rm -v $tmp/repo:/work -w /work --entrypoint /usr/local/bin/ltex-cli-plus $image --client-configuration=.ltex.json README.md docs.md" "$tmp/docker.log" ||
+grep -Fq -- "run --rm --user $(id -u):$(id -g) -v $tmp/repo:/work:ro -w /work --entrypoint /usr/local/bin/ltex-cli-plus $image --client-configuration=.ltex.json README.md docs.md" "$tmp/docker.log" ||
   fail "the pinned image was not run over the tree: $(cat "$tmp/docker.log")"
 ! grep -q '^pull' "$tmp/docker.log" || fail "an image already here was pulled again"
 [ "$(NO_IMAGE=1 bare "$tmp/docker")" = 0 ] || fail "a missing image was not pulled: $(cat "$tmp/log")"
