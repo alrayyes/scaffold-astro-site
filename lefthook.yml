@@ -97,14 +97,14 @@ pre-push:
     - name: vale
       run: bun run lint:prose
 
-    # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
-    # JVM, so it takes only the Markdown in the push, or all of it when
-    # .ltex.json, the script or the image pin changed. CI checks everything.
     - name: hook-tool-test
       run: >-
         ./scripts/test-hook-tool.sh &&
         ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
 
+    # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
+    # JVM, so it takes only the Markdown in the push, or all of it when
+    # .ltex.json, the script or the image pin changed. CI checks everything.
     - name: mechanics
       glob:
         - "*.md"
