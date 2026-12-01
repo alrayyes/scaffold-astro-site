@@ -52,6 +52,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
+          exit 1
           deps=true
           if [ "${EVENT}" = pull_request ] &&
             ! git diff --name-only "${BASE}...HEAD" |
