@@ -6,6 +6,11 @@
 # statically.
 set -euo pipefail
 
+# A hook run from a linked worktree exports GIT_DIR, and git obeys it over the
+# directory it is told to work in, so the git commands below would hit the real
+# repository.
+for var in $(git rev-parse --local-env-vars); do unset "$var"; done
+
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -69,5 +74,23 @@ grep -q 'glob:' <<<"$job" || fail "the mechanics hook has no glob, so every push
 grep -Fq '{push_files}' <<<"$job" || fail "the mechanics hook does not pass the pushed files"
 grep -Fq '.ltex.json' <<<"$job" || fail "the mechanics hook ignores a change to .ltex.json"
 grep -Fq 'lint-mechanics.sh' <<<"$job" || fail "the mechanics hook does not run lint-mechanics.sh"
+
+# A hook's environment points git at the repository being pushed. These cases
+# may not touch it: here a throwaway one stands in.
+if [ -z "${LINT_TEST_IN_HOOK:-}" ]; then
+  decoy="$tmp/decoy"
+  git init -q "$decoy"
+  echo kept >"$decoy/kept"
+  git -C "$decoy" add kept
+  git -C "$decoy" -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -qm kept
+  snapshot() {
+    cat "$decoy/.git/config"
+    git -C "$decoy" for-each-ref
+    git -C "$decoy" ls-files --stage
+  }
+  before=$(snapshot)
+  LINT_TEST_IN_HOOK=1 GIT_DIR="$decoy/.git" "$root/scripts/test-lint-mechanics.sh" >/dev/null 2>&1 || fail "the cases fail under a hook's GIT_DIR"
+  [ "$(snapshot)" = "$before" ] || fail "the cases changed the repository a hook's GIT_DIR names"
+fi
 
 exit "$failed"
