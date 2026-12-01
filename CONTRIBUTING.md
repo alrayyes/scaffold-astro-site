@@ -21,8 +21,9 @@ for whoever stamps a site out of it.
   `.github/ltex/Dockerfile` changed, so a push with no prose never starts the
   JVM. CI checks everything.
 
-- **[gitleaks](https://github.com/gitleaks/gitleaks)** on your `PATH`, for
-  the secret scan the pre-commit and pre-push hooks run.
+- **[gitleaks](https://github.com/gitleaks/gitleaks)** needs nothing installed:
+  the pre-commit and pre-push hooks scan for secrets with its pinned image, the
+  one CI runs, under docker. A hit is a leaked credential: rotate it first.
 
 One command installs the linter, the git hooks, and their dependencies:
 

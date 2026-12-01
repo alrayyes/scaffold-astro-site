@@ -24,6 +24,9 @@ on:
       - styles/**
       - .github/workflows/prose.yml
       - .github/ltex/**
+      - .github/shellcheck/**
+      - scripts/hook-tool.sh
+      - scripts/test-hook-tool.sh
   pull_request:
     paths:
       - "**/*.md"
@@ -39,6 +42,9 @@ on:
       - styles/**
       - .github/workflows/prose.yml
       - .github/ltex/**
+      - .github/shellcheck/**
+      - scripts/hook-tool.sh
+      - scripts/test-hook-tool.sh
 
 permissions:
   contents: read
@@ -59,6 +65,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check the mechanics hook
         run: ./scripts/test-lint-mechanics.sh && shellcheck scripts/test-lint-mechanics.sh
+      - name: Check the hooks' image runner
+        run: ./scripts/test-hook-tool.sh && shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
+
       - name: Check the prose this repository owns
         # The same script the pre-push hook runs, so the two cannot disagree
         # about the version, the file list or what counts as a failure.

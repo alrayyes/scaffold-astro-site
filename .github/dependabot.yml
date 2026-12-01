@@ -104,6 +104,7 @@ updates:
   - package-ecosystem: docker
     directories:
       - /.github/ltex
+      - /.github/shellcheck
     schedule:
       interval: weekly
       day: monday
