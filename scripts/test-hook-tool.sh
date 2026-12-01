@@ -35,6 +35,14 @@ PATH="$tmp/bin:$PATH" "$script" shellcheck a.sh >"$tmp/log" 2>&1 || fail "the ru
 grep -Fq -- "-v $tmp/repo:$tmp/repo " "$tmp/args" || fail "the tree is not mounted: $(cat "$tmp/args")"
 grep -Eq -- "$image a.sh\$" "$tmp/args" || fail "the pinned image did not get the arguments: $(cat "$tmp/args")"
 
+# git names the tree by its real path, so from a symlinked checkout the container
+# has to start there too, or the linter sees an empty directory and passes.
+ln -s "$tmp/repo" "$tmp/link"
+cd "$tmp/link"
+PATH="$tmp/bin:$PATH" "$script" shellcheck a.sh >"$tmp/log" 2>&1 || fail "the run failed from a symlinked checkout: $(cat "$tmp/log")"
+grep -Fq -- "-w $tmp/repo " "$tmp/args" || fail "a symlinked checkout does not start in the mounted tree: $(cat "$tmp/args")"
+cd "$tmp/repo"
+
 git worktree add -q "$tmp/linked" -b linked
 cd "$tmp/linked"
 PATH="$tmp/bin:$PATH" "$script" shellcheck a.sh >"$tmp/log" 2>&1 || fail "the run failed in a linked worktree: $(cat "$tmp/log")"

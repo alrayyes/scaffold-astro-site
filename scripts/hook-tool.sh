@@ -37,4 +37,4 @@ for var in GIT_DIR GIT_INDEX_FILE; do
   fi
 done
 exec docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$top:$top" -v "$common:$common" -w "$PWD" "$@"
+  -v "$top:$top" -v "$common:$common" -w "$(pwd -P)" "$@"
