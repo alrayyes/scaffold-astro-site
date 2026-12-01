@@ -105,6 +105,7 @@ updates:
     directories:
       - /.github/ltex
       - /.github/shellcheck
+      - /.github/vale
     schedule:
       interval: weekly
       day: monday

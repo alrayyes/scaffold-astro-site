@@ -12,15 +12,8 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-./scripts/check-vale-pins.sh || exit 1
-
-# Vale reports nothing and exits 0 without its styles, which reads exactly like
-# a pass.
-./scripts/sync-vale-styles.sh || exit 1
-
 # The prose this repository wrote. A bare `vale .` also reads the generated
-# changelog, the README of every downloaded style package, and `openspec
-# init`'s generated skill/command docs.
+# changelog and `openspec init`'s generated skill/command docs.
 files=$(git ls-files '*.md' | grep -v '^CHANGELOG.md$' | grep -v '^\.claude/' |
   grep -v '^openspec/changes/' | grep -v '^openspec/specs/')
 
@@ -30,7 +23,7 @@ echo "$files"
 # VALE_REPORT is where CI wants a copy for the job summary. Locally there is
 # nowhere to put one, and the terminal already has it.
 # shellcheck disable=SC2086
-vale --output=line $files | tee "${VALE_REPORT:-/dev/null}"
+./scripts/vale.sh --output=line $files | tee "${VALE_REPORT:-/dev/null}"
 
 # Errors are the tier worth failing on — a misspelt product name, or a term
 # this repository has already decided how to spell. Warnings are advice, and
@@ -41,7 +34,7 @@ vale --output=line $files | tee "${VALE_REPORT:-/dev/null}"
 # grepping it for ":error:" matched nothing and this could not fail however
 # wrong the prose was.
 # shellcheck disable=SC2086
-if ! vale --minAlertLevel=error --output=line $files >/dev/null; then
+if ! ./scripts/vale.sh --minAlertLevel=error --output=line $files >/dev/null; then
   echo "Vale reported errors"
   exit 1
 fi
