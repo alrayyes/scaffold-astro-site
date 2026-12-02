@@ -97,6 +97,11 @@ pre-push:
     - name: vale
       run: bun run lint:prose
 
+    # One image or tool at one version in every file that pins it, which a
+    # dependency bot can't promise: it bumps the copy it reads (scripts/check-image-pins.sh).
+    - name: image-pins
+      run: sh scripts/test-check-image-pins.sh && sh scripts/check-image-pins.sh
+
     - name: hook-tool-test
       run: >-
         ./scripts/test-hook-tool.sh &&

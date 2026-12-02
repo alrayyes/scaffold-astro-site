@@ -304,6 +304,15 @@ jobs:
       - name: markdownlint
         run: bun run lint:md
 
+  # Dependabot bumps the copy of a pin it reads and leaves the rest, so a tool can end
+  # up at two versions between the Dockerfile, the workflows and lefthook.yml.
+  image-pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: sh scripts/test-check-image-pins.sh && sh scripts/check-image-pins.sh
+
   # A hook is something you can skip, and the version number depends on
   # these messages being right, so the whole branch is checked here too.
   commits:
