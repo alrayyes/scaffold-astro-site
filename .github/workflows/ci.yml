@@ -33,7 +33,7 @@ jobs:
       - name: astro check
         run: bun run check
       - name: the secret scan reads a pull request's commits
-        run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh
+        run: ./scripts/test-secret-scan.sh && shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
 
   # Works out whether a pull request touched the manifest or the lockfile. A skipped job
   # reports success, so branch protection can still require the audit; a `paths:` filter on

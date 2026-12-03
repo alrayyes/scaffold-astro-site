@@ -24,6 +24,7 @@ on:
       - .github/ltex/**
       - .github/shellcheck/**
       - scripts/hook-tool.sh
+      - scripts/fail-on-git-error.sh
       - scripts/test-hook-tool.sh
   pull_request:
     paths:
@@ -40,6 +41,7 @@ on:
       - .github/ltex/**
       - .github/shellcheck/**
       - scripts/hook-tool.sh
+      - scripts/fail-on-git-error.sh
       - scripts/test-hook-tool.sh
 
 permissions:

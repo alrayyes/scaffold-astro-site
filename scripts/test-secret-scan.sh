@@ -45,12 +45,14 @@ commit_line 'typed while resolving'
 # Without a second parent there was no conflict to resolve and nothing is proved.
 git -C "$repo" rev-parse -q --verify 'HEAD^2' >/dev/null
 
-opts=$(sed -n 's/.*--log-opts="\([^"]*\)".*/\1/p' "$(dirname "$0")/../.github/workflows/gitleaks.yml")
-# shellcheck disable=SC2086 # the options are several words
-if ! git -C "$repo" log -p -U0 --format= $opts | grep -qx '+typed while resolving'; then
-	echo ".github/workflows/gitleaks.yml: --log-opts=\"$opts\" skips what a merge resolution adds" >&2
-	exit 1
-fi
+for file in .github/workflows/gitleaks.yml lefthook.yml; do
+	opts=$(sed -n 's/.*--log-opts="\([^"]*\)".*/\1/p' "$(dirname "$0")/../$file")
+	# shellcheck disable=SC2086 # the options are several words
+	if ! git -C "$repo" log -p -U0 --format= $opts | grep -qx '+typed while resolving'; then
+		echo "$file: --log-opts=\"$opts\" skips what a merge resolution adds" >&2
+		exit 1
+	fi
+done
 echo "ok: the secret scan reads what a merge resolution adds"
 
 # gitleaks exits 0 when git fails under it, so a guard reads its log.
