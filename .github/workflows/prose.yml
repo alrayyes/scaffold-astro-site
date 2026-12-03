@@ -25,6 +25,7 @@ on:
       - .github/shellcheck/**
       - scripts/hook-tool.sh
       - scripts/test-hook-tool.sh
+      - scripts/fail-on-git-error.sh
   pull_request:
     paths:
       - "**/*.md"
@@ -41,6 +42,7 @@ on:
       - .github/shellcheck/**
       - scripts/hook-tool.sh
       - scripts/test-hook-tool.sh
+      - scripts/fail-on-git-error.sh
 
 permissions:
   contents: read
