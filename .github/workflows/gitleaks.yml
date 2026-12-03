@@ -34,11 +34,15 @@ jobs:
       # The image's entrypoint is gitleaks. safe.directory is set through the
       # environment because the checkout is owned by the runner user, not the
       # container's.
+      # remerge shows what a merge resolution itself added, which plain `git log -p`
+      # leaves out. It writes temporary git objects, so the checkout has to stay
+      # writable. An octopus merge gets no remerge diff, so it isn't read. gitleaks
+      # exits 0 when git fails under it, so fail-on-git-error.sh fails the step.
       - name: Scan history
         run: |
-          docker run --rm \
+          ./scripts/fail-on-git-error.sh docker run --rm \
             --volume "$GITHUB_WORKSPACE:/repo" --workdir /repo \
             --env GIT_CONFIG_COUNT=1 \
             --env GIT_CONFIG_KEY_0=safe.directory \
             --env GIT_CONFIG_VALUE_0=/repo \
-            gitleaks git --redact --no-banner --log-opts="HEAD --branches --tags" .
+            gitleaks git --redact --no-banner --log-opts="HEAD --branches --tags --diff-merges=remerge" .
