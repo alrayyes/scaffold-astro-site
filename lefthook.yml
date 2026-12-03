@@ -107,6 +107,9 @@ pre-push:
         ./scripts/test-hook-tool.sh &&
         ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
 
+    - name: test-secret-scan
+      run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh
+
     # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
     # JVM, so it takes only the Markdown in the push, or all of it when
     # .ltex.json, the script or the image pin changed. CI checks everything.
