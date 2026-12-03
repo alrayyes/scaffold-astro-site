@@ -29,6 +29,8 @@ jobs:
       # `container:`. Building it here keeps that file the only place to bump.
       - name: Build the pinned gitleaks image
         run: docker build --tag gitleaks .github/gitleaks
+      # HEAD, because a pull request is checked out as a detached merge commit
+      # that no branch or tag reaches.
       # The image's entrypoint is gitleaks. safe.directory is set through the
       # environment because the checkout is owned by the runner user, not the
       # container's.
@@ -39,4 +41,4 @@ jobs:
             --env GIT_CONFIG_COUNT=1 \
             --env GIT_CONFIG_KEY_0=safe.directory \
             --env GIT_CONFIG_VALUE_0=/repo \
-            gitleaks git --redact --no-banner --log-opts="--branches --tags" .
+            gitleaks git --redact --no-banner --log-opts="HEAD --branches --tags" .
