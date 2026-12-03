@@ -70,7 +70,7 @@ pre-push:
     # Whole history: small repo, so it costs seconds, and it is what CI runs
     # (rules/secrets.md).
     - name: gitleaks
-      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner
+      run: ./scripts/hook-tool.sh gitleaks git --redact --no-banner --log-opts="--full-history --all --diff-merges=remerge"
 
     - name: check
       run: bun run check
@@ -108,7 +108,7 @@ pre-push:
         ./scripts/hook-tool.sh shellcheck scripts/hook-tool.sh scripts/test-hook-tool.sh
 
     - name: test-secret-scan
-      run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh
+      run: ./scripts/test-secret-scan.sh && ./scripts/hook-tool.sh shellcheck scripts/test-secret-scan.sh scripts/fail-on-git-error.sh
 
     # Grammar and spelling, from the pinned ltex-cli-plus image. It starts a
     # JVM, so it takes only the Markdown in the push, or all of it when

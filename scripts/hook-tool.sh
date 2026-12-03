@@ -36,5 +36,7 @@ for var in GIT_DIR GIT_INDEX_FILE; do
     set -- -e "$var" "$@"
   fi
 done
-exec docker run --rm --user "$(id -u):$(id -g)" \
+set -- docker run --rm --user "$(id -u):$(id -g)" \
   -v "$top:$top" -v "$common:$common" -w "$(pwd -P)" "$@"
+[ "$tool" != gitleaks ] || set -- "$(dirname "$0")/fail-on-git-error.sh" "$@"
+exec "$@"
