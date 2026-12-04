@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.16](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.15...scaffold-astro-site-v1.2.16) (2026-12-04)
+
+
+### Bug Fixes
+
+* **ci:** keep tool image pins outside .github/ ([#133](https://github.com/alrayyes/scaffold-astro-site/issues/133)) ([f2a77fc](https://github.com/alrayyes/scaffold-astro-site/commit/f2a77fc3110a2391cefbfacc7c95a38cac8b83db))
+
 ## [1.2.15](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.14...scaffold-astro-site-v1.2.15) (2026-11-30)
 
 
