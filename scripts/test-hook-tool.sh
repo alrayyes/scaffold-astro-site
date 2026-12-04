@@ -17,7 +17,7 @@ fail() {
   failed=1
 }
 
-mkdir -p "$tmp/bin" "$tmp/nodocker" "$tmp/repo/.github"
+mkdir -p "$tmp/bin" "$tmp/nodocker" "$tmp/repo/docker"
 cat >"$tmp/bin/docker" <<FAKE
 #!/usr/bin/env sh
 printf '%s\n' "\$*" >"$tmp/args"
@@ -29,7 +29,7 @@ chmod +x "$tmp/bin/docker"
 image="koalaman/shellcheck:v0.0.0@sha256:$(printf '%064d' 1)"
 cd "$tmp/repo"
 git init -q
-echo "FROM $image" >.github/Dockerfile
+echo "FROM $image" >docker/Dockerfile
 git add -A
 git -c user.name=t -c user.email=t@example.invalid -c commit.gpgsign=false commit -qm pin
 
@@ -62,7 +62,7 @@ grep -Fq 'no gitleaks image pinned' "$tmp/log" || fail "the missing pin is not n
 
 # gitleaks logs what git writes to stderr and exits 0, so the wrapper reads its
 # log: a scan that couldn't read the history isn't a pass.
-echo "FROM ghcr.io/gitleaks/gitleaks:v0.0.0@sha256:$(printf '%064d' 7)" >.github/Dockerfile.gitleaks
+echo "FROM ghcr.io/gitleaks/gitleaks:v0.0.0@sha256:$(printf '%064d' 7)" >docker/Dockerfile.gitleaks
 status=0
 FAKE_DOCKER_STDERR='ERR [git] fatal: bad revision' PATH="$tmp/bin:$PATH" "$script" gitleaks git . >"$tmp/log" 2>&1 || status=$?
 [ "$status" -eq 1 ] || fail "a scan git failed in passed: got $status"
