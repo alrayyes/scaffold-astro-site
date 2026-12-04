@@ -79,7 +79,7 @@ updates:
   # Dependabot doesn't read a workflow's `container:`, so the pin lives here.
   # ci: because it changes the pipeline, not what ships.
   - package-ecosystem: docker
-    directory: /.github/gitleaks
+    directory: /docker/gitleaks
     schedule:
       interval: weekly
       day: monday
@@ -103,9 +103,9 @@ updates:
   # Dependabot reads Dockerfiles and not a script.
   - package-ecosystem: docker
     directories:
-      - /.github/ltex
-      - /.github/shellcheck
-      - /.github/vale
+      - /docker/ltex
+      - /docker/shellcheck
+      - /docker/vale
     schedule:
       interval: weekly
       day: monday
