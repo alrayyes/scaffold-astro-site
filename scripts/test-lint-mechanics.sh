@@ -22,7 +22,7 @@ fail() {
 }
 
 # Where the script reads the image it runs under docker.
-pin=.github/ltex/Dockerfile
+pin=docker/ltex/Dockerfile
 
 mkdir -p "$tmp/home" "$tmp/repo/scripts" "$tmp/repo/.claude" "$tmp/repo/$(dirname "$pin")"
 cp "${SCRIPT:-$root/scripts/lint-mechanics.sh}" "$tmp/repo/scripts/lint-mechanics.sh"
