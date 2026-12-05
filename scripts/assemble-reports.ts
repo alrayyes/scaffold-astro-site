@@ -5,7 +5,9 @@
 //
 // It refuses to run when a required file is missing: a half-populated reports
 // directory would deploy, replace the last good one, and 404 the links that
-// point at it.
+// point at it. The one exception is `--no-lighthouse`, which a pull request
+// passes because it skips the audit (nothing gates on it); the default branch
+// never does.
 
 import { createHash } from "node:crypto";
 import { access, cp, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -22,8 +24,8 @@ const REQUIRED = [
   "coverage/coverage.xml",
   "coverage/html/index.html",
   "playwright-report/junit.xml",
-  "lighthouse-report/manifest.json",
 ];
+const LIGHTHOUSE_REQUIRED = "lighthouse-report/manifest.json";
 
 // Pages has no directory listing, so every directory a link points at needs a
 // page of its own. No colours of its own: `color-scheme` lets the browser's
@@ -155,8 +157,16 @@ const exists = (path: string) =>
     () => false,
   );
 
-export async function assembleReports({ root, out }: { root: string; out: string }) {
-  for (const path of REQUIRED) {
+export async function assembleReports({
+  root,
+  out,
+  lighthouse = true,
+}: {
+  root: string;
+  out: string;
+  lighthouse?: boolean;
+}) {
+  for (const path of lighthouse ? [...REQUIRED, LIGHTHOUSE_REQUIRED] : REQUIRED) {
     if (!(await exists(join(root, path)))) {
       throw new Error(`missing report input: ${path}`);
     }
@@ -170,12 +180,6 @@ export async function assembleReports({ root, out }: { root: string; out: string
   await cp(join(root, "coverage/lcov.info"), join(out, "coverage/lcov.info"));
   await cp(join(root, "coverage/coverage.xml"), join(out, "coverage/coverage.xml"));
 
-  const runs = await stabiliseLighthouse({
-    from: join(root, "lighthouse-report"),
-    to: join(out, "lighthouse"),
-  });
-  const pages = runs.map((run) => run.htmlPath).sort();
-
   await writeFile(
     join(out, "tests/index.html"),
     renderIndex("Test results", [
@@ -183,29 +187,38 @@ export async function assembleReports({ root, out }: { root: string; out: string
       { label: "End-to-end tests (JUnit XML)", href: "e2e.xml" },
     ]),
   );
-  await writeFile(
-    join(out, "lighthouse/index.html"),
-    renderIndex(
-      "Lighthouse",
-      pages.map((name) => ({ label: name, href: name })),
-    ),
-  );
+  if (lighthouse) {
+    const runs = await stabiliseLighthouse({
+      from: join(root, "lighthouse-report"),
+      to: join(out, "lighthouse"),
+    });
+    const pages = runs.map((run) => run.htmlPath).sort();
+    await writeFile(
+      join(out, "lighthouse/index.html"),
+      renderIndex(
+        "Lighthouse",
+        pages.map((name) => ({ label: name, href: name })),
+      ),
+    );
+  }
   await writeFile(
     join(out, "index.html"),
     renderIndex("Reports", [
       { label: "Test results", href: "tests/" },
       { label: "Coverage", href: "coverage/" },
       { label: "Coverage (Cobertura XML)", href: "coverage/coverage.xml" },
-      { label: "Lighthouse", href: "lighthouse/" },
+      ...(lighthouse ? [{ label: "Lighthouse", href: "lighthouse/" }] : []),
     ]),
   );
 }
 
 if (import.meta.main) {
-  const out = process.argv[2];
+  const args = process.argv.slice(2);
+  const lighthouse = !args.includes("--no-lighthouse");
+  const out = args.find((arg) => !arg.startsWith("--"));
   if (!out) {
-    console.error("usage: bun scripts/assemble-reports.ts <out-dir>");
+    console.error("usage: bun scripts/assemble-reports.ts [--no-lighthouse] <out-dir>");
     process.exit(2);
   }
-  await assembleReports({ root: process.cwd(), out });
+  await assembleReports({ root: process.cwd(), out, lighthouse });
 }
