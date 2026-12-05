@@ -187,8 +187,12 @@ jobs:
   # server to start, and the HTML and JSON per audited page land in
   # lighthouse-report/. Insight assertions are warn-level (cache and compression are
   # off: this audit has no headers, so check those against the deployed site)
-  # and the point is the published report.
+  # and the point is the published report. Nothing here can fail a pull request,
+  # so it runs on a push to main only; a skipped job reports success to branch
+  # protection. To gate a pull request on it, set `error` on a short list of
+  # metrics in lighthouserc.json and drop the `if:`.
   lighthouse:
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -217,8 +221,12 @@ jobs:
   # pull request, so a broken conversion or layout fails before the merge;
   # only the upload and the deploy wait for the default branch. Pages hosts
   # these reports alone: the site itself deploys through Cloudflare.
+  # A job that `needs` a skipped one is skipped too, so `always()` keeps this
+  # running on a pull request, where the audit is skipped; a failed or
+  # cancelled need still stops it.
   reports:
     needs: [test, e2e, lighthouse]
+    if: ${{ always() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -236,12 +244,15 @@ jobs:
         with:
           name: e2e-report
           path: playwright-report
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - if: ${{ needs.lighthouse.result == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: lighthouse-report
           path: lighthouse-report
+      # Without the audit the script is told so; on main it still refuses a
+      # partial set, so a deploy can't replace the Lighthouse report.
       - name: Assemble site/reports
-        run: bun scripts/assemble-reports.ts site/reports
+        run: bun scripts/assemble-reports.ts ${{ needs.lighthouse.result == 'skipped' && '--no-lighthouse' || '' }} site/reports
       # Named per attempt: a rerun keeps the earlier attempt's artifact, and
       # deploy-pages fails when two share a name. Passed on as an output, so
       # rerunning only the deploy still asks for the one that was uploaded.

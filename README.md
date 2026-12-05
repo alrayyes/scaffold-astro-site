@@ -99,7 +99,9 @@ under `alrayyes` they're at `https://apis.ryankes.eu/my-site/reports/`:
 - `tests/`: the unit (`unit.xml`) and end-to-end (`e2e.xml`) results as JUnit
   XML.
 - `coverage/`: an HTML view, `coverage.xml` (Cobertura) and `lcov.info`.
-- `lighthouse/`: `<page>.report.html` and `<page>.report.json` for each audited
+- `lighthouse/` (written by a push to `main` only; a pull request skips the
+  audit, since every assertion is warn-level and nothing could fail it):
+  `<page>.report.html` and `<page>.report.json` for each audited
   page, plus `manifest.json`. `<page>` is the page's path with anything but
   letters, digits, `.` and `_` turned into `-`, and a non-ASCII character
   written as `_` and its hex code (`/café` is `caf_e9`). A name that would be

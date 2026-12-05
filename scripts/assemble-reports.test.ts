@@ -169,6 +169,28 @@ describe("assembleReports", () => {
   });
 });
 
+describe("assembleReports without a Lighthouse run", () => {
+  // A pull request skips the audit (nothing gates on it), so it assembles the
+  // rest. The default branch still refuses, so a deploy can't drop the report.
+  test("assembles the other reports and links no Lighthouse page", async () => {
+    await seed();
+    await rm(join(root, "lighthouse-report"), { recursive: true });
+    await assembleReports({ root, out, lighthouse: false });
+    const top = await read("index.html");
+    expect(top).toContain('href="tests/"');
+    expect(top).not.toContain("lighthouse");
+    expect(await readdir(out)).not.toContain("lighthouse");
+  });
+
+  test("still refuses when a test or coverage file is missing", async () => {
+    await seed({ without: "playwright-report/junit.xml" });
+    await rm(join(root, "lighthouse-report"), { recursive: true });
+    await expect(assembleReports({ root, out, lighthouse: false })).rejects.toThrow(
+      "playwright-report/junit.xml",
+    );
+  });
+});
+
 describe("pageSlug", () => {
   test.each([
     ["http://localhost/", "index"],
