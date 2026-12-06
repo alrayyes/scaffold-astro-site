@@ -11,7 +11,7 @@
     "deploy:version": "wrangler versions upload",
     "dev": "astro dev",
     "format": "biome check --write .",
-    "format:check": "prettier --check \"**/*.{md,yml,yaml,astro}\"",
+    "format:check": "biome format . && prettier --check \"**/*.astro\"",
     "lint": "biome check .",
     "lint:md": "markdownlint-cli2",
     "lint:mechanics": "./scripts/lint-mechanics.sh",
