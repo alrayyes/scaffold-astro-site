@@ -7,7 +7,14 @@
   },
   "files": {
     "ignoreUnknown": false,
-    "includes": ["**", "!public", "!.release-please-manifest.json", "!**/*.md"]
+    "includes": [
+      "**",
+      "!public",
+      "!.release-please-manifest.json",
+      "!CHANGELOG.md",
+      "!.bun-cache",
+      "!.claude"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -54,5 +61,18 @@
         }
       }
     }
-  ]
+  ],
+  "markdown": {
+    "parser": {
+      "frontmatter": true
+    },
+    "formatter": {
+      "enabled": true
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": true
+    }
+  }
 }

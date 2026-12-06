@@ -9,7 +9,7 @@
 pre-commit:
   jobs:
     - name: biome
-      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc}"
+      glob: "*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc,md,yml,yaml}"
       run: bunx biome check --write --no-errors-on-unmatched {staged_files}
       stage_fixed: true
 
@@ -21,7 +21,7 @@ pre-commit:
     # produced. The other order has markdownlint fixing something Prettier is
     # about to overwrite.
     - name: prettier
-      glob: "*.{md,yml,yaml,astro}"
+      glob: "*.astro"
       run: bunx prettier --write {staged_files}
       stage_fixed: true
 
