@@ -91,9 +91,7 @@ Take the lowest tier that can prove the behaviour
   makes, not this template.
 - **Dependabot, not Renovate** — GitHub-native, needs no bot collaborator
   granted: `.github/dependabot.yml` is enough on its own.
-- **`RELEASE_TOKEN` isn't set on this repo yet.** `release.yml` and
-  `release-auto-merge.yml` both need it — ask Ryan to add it
-  (`gh secret set RELEASE_TOKEN --repo alrayyes/scaffold-astro-site`,
-  `write:repository` scope) once a real `feat`/`fix` commit needs an
-  actual release cut. Until then release-please's own workflow run simply
-  has nothing to authenticate with.
+- **`RELEASE_TOKEN` is needed by three workflows**: `release.yml`,
+  `release-auto-merge.yml` and `dependabot-auto-merge.yml`. Store it under
+  both Actions secrets and Dependabot secrets. A project stamped from this
+  template has to add its own.
