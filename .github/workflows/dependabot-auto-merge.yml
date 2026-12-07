@@ -1,22 +1,25 @@
-# Dependabot has no built-in `automerge: true` the way Renovate does. This
-# arms auto-merge the same way a human would from the UI, then lets GitHub
-# wait for the same checks every other pull request waits for.
+# Dependabot has no built-in `automerge: true` the way Renovate does. This is
+# that mechanism: gate on the actor, wait for the same checks every other
+# pull request waits for, then arm auto-merge the same way a human would from
+# the UI.
 #
-# pull_request, not pull_request_target: Dependabot's pull requests come from
-# a branch on this repo, never a fork, so there's no untrusted checkout to
-# guard against. GitHub grants the default GITHUB_TOKEN elevated permissions
-# for pull_request events actor'd by dependabot[bot] specifically —
-# pull_request_target would trade that away for nothing.
+# pull_request_target, not pull_request: this needs RELEASE_TOKEN (see below),
+# and a pull_request run opened by Dependabot gets a read-only context without
+# the repository's Actions secrets. pull_request_target runs the base branch's
+# copy of this file instead. That's safe only because this workflow never
+# checks out or runs the pull request's code. Don't add a checkout here.
 name: dependabot-auto-merge
 
-on: pull_request
+on: pull_request_target
 
 permissions:
   contents: write
   pull-requests: write
 
+# Keyed on the pull request: under pull_request_target github.ref is the base
+# branch, so one pull request's run would cancel another's.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -27,8 +30,11 @@ jobs:
     steps:
       # ci.yml is the gate; this only arms the merge and lets GitHub wait for
       # that gate itself, rather than polling it from inside the job. Every update type, majors included: the required checks are the gate, and --auto holds the pull request until they pass.
+      #
+      # RELEASE_TOKEN, not GITHUB_TOKEN: a merge made with GITHUB_TOKEN starts
+      # no workflows, so release.yml would never run for the merged bump.
       - name: Enable auto-merge
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
