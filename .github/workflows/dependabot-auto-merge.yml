@@ -1,21 +1,24 @@
 # Dependabot has no built-in `automerge: true` the way Renovate does. This is
-# that mechanism: gate on who opened the pull request and where its branch
-# lives, then arm auto-merge the same way a human would from the UI. GitHub
-# holds the merge until the required checks pass.
+# that mechanism: arm auto-merge the same way a human would from the UI, and
+# let GitHub hold the merge until the required checks pass.
 #
-# A plain pull_request run. One that Dependabot triggers gets its secrets from
-# the Dependabot secret store, not the Actions one, so RELEASE_TOKEN has to be
-# set there (and in Actions too, for runs a person triggers). Never switch to
-# the _target variant of this event: it hands secrets to pull requests from
-# forks, and `@dependabot recreate` on one makes Dependabot the actor.
+# pull_request_target, so the job reads RELEASE_TOKEN from the Actions secret
+# store. A pull_request run that Dependabot triggers reads a separate store,
+# and a second copy of the token there is one that rotation misses.
+#
+# That event hands the job secrets, so two rules hold: it never checks out or
+# runs the pull request's code, and it only acts on a pull request Dependabot
+# opened from a branch in this repository. The gate reads the pull request's
+# author, never github.actor: the actor is whoever caused the event, and
+# `@dependabot recreate` on a fork's pull request makes that Dependabot.
 name: dependabot-auto-merge
 
-on: pull_request
+on: pull_request_target
 
 # The merge uses RELEASE_TOKEN, so GITHUB_TOKEN needs nothing.
 permissions: {}
 
-# A new push to the same pull request makes the previous run pointless.
+# Keyed on the number: github.ref is the base branch under this trigger.
 concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true

@@ -93,5 +93,5 @@ Take the lowest tier that can prove the behaviour
   granted: `.github/dependabot.yml` is enough on its own.
 - **`RELEASE_TOKEN` is needed by three workflows**: `release.yml`,
   `release-auto-merge.yml` and `dependabot-auto-merge.yml`. Store it under
-  both Actions secrets and Dependabot secrets. A project stamped from this
-  template has to add its own.
+  Actions secrets only: a second copy among the Dependabot secrets is one that
+  rotation misses. A project stamped from this template has to add its own.

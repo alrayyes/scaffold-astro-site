@@ -8,8 +8,9 @@ const workflow = readFileSync(
 const code = workflow.replace(/^\s*#.*$/gm, "");
 
 // A merge made with GITHUB_TOKEN starts no workflows, so release.yml never ran.
+// pull_request_target reads the one copy of the token, in the Actions store.
 test("Dependabot merges are armed with a token that triggers workflows", () => {
-  expect(code).toMatch(/^on: pull_request$/m);
+  expect(code).toMatch(/^on: pull_request_target$/m);
   expect(code).toContain("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}");
   expect(code).toMatch(/^permissions: \{\}$/m);
 });
@@ -19,7 +20,6 @@ test("only a Dependabot pull request from this repository reaches the token", ()
   expect(code).toContain(
     "if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository\n",
   );
-  expect(code).not.toContain("pull_request_target");
   expect(code).not.toContain("github.actor");
   expect(code).not.toContain("actions/checkout");
 });
