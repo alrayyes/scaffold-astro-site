@@ -1,30 +1,28 @@
 # Dependabot has no built-in `automerge: true` the way Renovate does. This is
-# that mechanism: gate on the actor, wait for the same checks every other
-# pull request waits for, then arm auto-merge the same way a human would from
-# the UI.
+# that mechanism: gate on who opened the pull request and where its branch
+# lives, then arm auto-merge the same way a human would from the UI. GitHub
+# holds the merge until the required checks pass.
 #
-# pull_request_target, not pull_request: this needs RELEASE_TOKEN (see below),
-# and a pull_request run opened by Dependabot gets a read-only context without
-# the repository's Actions secrets. pull_request_target runs the base branch's
-# copy of this file instead. That's safe only because this workflow never
-# checks out or runs the pull request's code. Don't add a checkout here.
+# A plain pull_request run. One that Dependabot triggers gets its secrets from
+# the Dependabot secret store, not the Actions one, so RELEASE_TOKEN has to be
+# set there (and in Actions too, for runs a person triggers). Never switch to
+# the _target variant of this event: it hands secrets to pull requests from
+# forks, and `@dependabot recreate` on one makes Dependabot the actor.
 name: dependabot-auto-merge
 
-on: pull_request_target
+on: pull_request
 
-permissions:
-  contents: write
-  pull-requests: write
+# The merge uses RELEASE_TOKEN, so GITHUB_TOKEN needs nothing.
+permissions: {}
 
-# Keyed on the pull request: under pull_request_target github.ref is the base
-# branch, so one pull request's run would cancel another's.
+# A new push to the same pull request makes the previous run pointless.
 concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

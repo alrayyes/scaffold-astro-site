@@ -5,15 +5,21 @@ const workflow = readFileSync(
   new URL("../.github/workflows/dependabot-auto-merge.yml", import.meta.url),
   "utf8",
 );
+const code = workflow.replace(/^\s*#.*$/gm, "");
 
 // A merge made with GITHUB_TOKEN starts no workflows, so release.yml never ran.
 test("Dependabot merges are armed with a token that triggers workflows", () => {
-  expect(workflow).toMatch(/^on: pull_request_target$/m);
-  expect(workflow).toContain("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}");
-  expect(workflow).toContain("if: github.actor == 'dependabot[bot]'");
+  expect(code).toMatch(/^on: pull_request$/m);
+  expect(code).toContain("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}");
+  expect(code).toMatch(/^permissions: \{\}$/m);
 });
 
-// pull_request_target holds secrets, so the pull request's code must not run.
-test("the pull_request_target job never checks out code", () => {
-  expect(workflow).not.toContain("actions/checkout");
+// The actor is whoever caused the event, so a fork's pull request can borrow it.
+test("only a Dependabot pull request from this repository reaches the token", () => {
+  expect(code).toContain(
+    "if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository\n",
+  );
+  expect(code).not.toContain("pull_request_target");
+  expect(code).not.toContain("github.actor");
+  expect(code).not.toContain("actions/checkout");
 });
