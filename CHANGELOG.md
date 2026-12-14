@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.17](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.16...scaffold-astro-site-v1.2.17) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** bump the bun-dependencies group across 1 directory with 6 updates ([#149](https://github.com/alrayyes/scaffold-astro-site/issues/149)) ([89c4962](https://github.com/alrayyes/scaffold-astro-site/commit/89c49621e3a81f69ebce6e3c595d527fca7e817b))
+
 ## [1.2.16](https://github.com/alrayyes/scaffold-astro-site/compare/scaffold-astro-site-v1.2.15...scaffold-astro-site-v1.2.16) (2026-12-04)
 
 
