@@ -128,8 +128,8 @@ a change gets reviewed and released.
 ## Actions event policy
 
 The workflows here use `pull_request_target`. GitHub's default Actions policy
-blocks that event on public repositories, and enforcement starts on 2026-12-02
-for repositories relying on the default. A public repository made from this
+has blocked that event on public repositories relying on the default since
+2026-12-02. A public repository made from this
 template needs its own policy allowing the events its workflows use, or those
 workflows end in `startup_failure`:
 
