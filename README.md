@@ -129,7 +129,9 @@ a change gets reviewed and released.
 
 The workflows here use `pull_request_target`. GitHub's default Actions policy
 has blocked that event on public repositories relying on the default since
-2026-12-02. A public repository made from this
+2026-12-02
+([changelog](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/)).
+A public repository made from this
 template needs its own policy allowing the events its workflows use, or those
 workflows end in `startup_failure`:
 
