@@ -3,7 +3,7 @@
   "entry": ["scripts/assemble-reports.ts!"],
   "project": [
     "**/*.{astro,js,jsx,mjs,cjs,ts,tsx,mts,cts}!",
-    "!**/*.test.ts!",
+    "!**/*.{test,spec}.{js,jsx,mjs,cjs,ts,tsx,mts,cts}!",
     "!e2e/**!",
     "!playwright.config.ts!"
   ]
