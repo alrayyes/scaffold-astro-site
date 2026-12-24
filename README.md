@@ -8,9 +8,9 @@
 A GitHub template for a static `Astro` site, deployed to Cloudflare. Run `gh repo
 create my-real-site --template alrayyes/scaffold-astro-site` and you get a
 site with the conventions already wired in — pinned tooling, Biome linting,
-an accessibility-tested Playwright suite, prose linting, secret scanning,
-and release automation — rather than a blank directory and a checklist to
-work through by hand.
+dead-code checks, an accessibility-tested Playwright suite, prose linting,
+secret scanning, and release automation — rather than a blank directory and a
+checklist to work through by hand.
 
 It isn't a real site on its own. The one page it has, a form that greets a
 name back, exists so the whole chain — the page, its tests, hooks, CI — has

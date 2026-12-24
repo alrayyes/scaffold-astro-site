@@ -6,6 +6,7 @@ GitHub
 Biome
 bundler
 JavaScript
+Knip
 bun
 bunx
 gitleaks

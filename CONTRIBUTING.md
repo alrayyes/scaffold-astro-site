@@ -62,6 +62,8 @@ bun run test:e2e             # playwright, against a build served through wrangl
 
 bun run lint                 # biome check ., the check-only form
 bun run format                # biome check --write ., the fixer
+bun run knip                 # unused files, exports and dependencies
+bun run knip:production      # code only tests reach, report only
 
 bun run format:check         # biome format (md/yml) and prettier --check (.astro), add --write to fix
 bun run lint:md
@@ -86,6 +88,20 @@ step of a real journey test (fill the form, submit, check the result),
 never as a parallel suite re-driving the same pages just to run a scanner.
 Add the same call to whichever journey test already exercises a new page,
 rather than writing a second suite.
+
+## Dead code
+
+[Knip](https://knip.dev) runs twice. `bun run knip` fails on an unused file,
+export or dependency, in the pre-push hook and in CI. `bun run knip:production`
+leaves the tests out, so it also lists code that only a test reaches. It runs
+in CI only and never fails on a finding. Read a finding before you delete
+anything: an export a test imports may still be used inside its own file.
+
+`.knip-suppressions.production.json` lists `astro` and
+`@codecov/astro-plugin`, which are false positives: Knip leaves
+`astro.config.mjs` out of production, so it sees nothing that imports them.
+Don't add to the list. In `knip.json`, a trailing `!` marks what counts as
+production.
 
 ## Commit messages
 
