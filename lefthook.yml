@@ -75,6 +75,11 @@ pre-push:
     - name: check
       run: bun run check
 
+    # Unused files, exports and dependencies. `knip --production` is report-only,
+    # so it runs in CI and not here.
+    - name: knip
+      run: bun run knip
+
     - name: biome
       run: bun run lint
 

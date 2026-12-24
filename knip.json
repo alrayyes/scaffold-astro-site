@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  "entry": ["scripts/assemble-reports.ts!"],
+  "project": [
+    "**/*.{astro,js,jsx,mjs,cjs,ts,tsx,mts,cts}!",
+    "!**/*.test.ts!",
+    "!e2e/**!",
+    "!playwright.config.ts!"
+  ]
+}

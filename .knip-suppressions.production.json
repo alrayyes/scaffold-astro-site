@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "suppressions": {
+    "package.json": {
+      "dependencies": {
+        "@codecov/astro-plugin": {},
+        "astro": {}
+      }
+    }
+  }
+}
